@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Register for EMP</title>
+</head>
+<body>
+    <main>
+        <h1>Register</h1>
+        <p>Examination Management Portal</p>
+        <h2>Create an account</h2>
+        <form action="{{ url_for('register') }}" method="post">
+            {{ register_user_form.hidden_tag() }}
+            <div>
+                {{ register_user_form.name.label }}
+                {{ register_user_form.name }}
+                {% for error in register_user_form.name.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.account_type.label }}
+                {{ register_user_form.account_type }}
+                {% for error in register_user_form.account_type.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.email.label }}
+                {{ register_user_form.email(autocomplete="email") }}
+                {% for error in register_user_form.email.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.password.label }}
+                {{ register_user_form.password(autocomplete="new-password") }}
+                {% for error in register_user_form.password.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.password_confirm.label }}
+                {{ register_user_form.password_confirm(autocomplete="new-password") }}
+                {% for error in register_user_form.password_confirm.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.student_number.label }}
+                {{ register_user_form.student_number }}
+                {% for error in register_user_form.student_number.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                {{ register_user_form.department.label }}
+                {{ register_user_form.department }}
+                {% for error in register_user_form.department.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            <button type="submit">Sign up</button>
+        </form>
+    </main>
+</body>
+</html>

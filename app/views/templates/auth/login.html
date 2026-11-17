@@ -10,6 +10,9 @@
         <p>Examination Management Portal</p>
         <form method="post" name="login_user_form">
             {{ login_user_form.hidden_tag() }}
+            {% for field_errors in login_user_form.errors.values() %}
+                {% for error in field_errors %}<p>{{ error }}</p>{% endfor %}
+            {% endfor %}
             <div>
                 <label for="{{ login_user_form.email.id }}">Email address</label>
                 {{ login_user_form.email(autocomplete="email", required=True) }}

@@ -1,8 +1,12 @@
 import os
-from flask import Flask, render_template
+
+from flask import Flask
 from flask_security import SQLAlchemySessionUserDatastore, Security
+
+from app.controllers import register_controllers
 from app.extensions import db
 from config import LocalDevelopmentConfig
+from app.forms import EMPRegisterForm
 from app.models import Role, User
 from app.utils.seed import seed_admin
 
@@ -26,19 +30,11 @@ def create_app():
     db.init_app(app)
 
     with app.app_context():
-        
-
         user_datastore = SQLAlchemySessionUserDatastore(db.session, User, Role)
-        Security(app, user_datastore)
+        Security(app, user_datastore, register_form=EMPRegisterForm)
         db.create_all()
         seed_admin(app, user_datastore)
 
-    @app.get("/")
-    def home():
-        return render_template("base.html")
-
-    @app.errorhandler(404)
-    def page_not_found(error):
-        return render_template("404.html"), 404
+    register_controllers(app, user_datastore)
 
     return app
