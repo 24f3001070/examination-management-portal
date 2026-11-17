@@ -1,67 +1,29 @@
-import hashlib
-import hmac
-import secrets
 from datetime import datetime
+
+from flask_security.models import fsqla_v3 as fsqla
 
 from app.extensions import db
 
 
-_PASSWORD_SCRYPT_N = 2**14
-_PASSWORD_SCRYPT_R = 8
-_PASSWORD_SCRYPT_P = 1
-_PASSWORD_SCRYPT_KEY_LENGTH = 64
-_PASSWORD_SALT_LENGTH = 16
+fsqla.FsModels.set_db_info(db, user_table_name="users", role_table_name="roles")
 
 
-class User(db.Model):
-    __tablename__ = "users"
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), nullable=False, index=True)
-    email = db.Column(db.String(150), nullable=False, unique=True)
-    password_hash = db.Column(db.String(255), nullable=False)
-    role = db.Column(db.String(10), nullable=False)
-    contact = db.Column(db.String(20))
-    is_active = db.Column(db.Boolean, nullable=False, default=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+class Role(db.Model, fsqla.FsRoleMixin):
+    __tablename__ = "roles"
 
     __table_args__ = (
         db.CheckConstraint(
-            "role IN ('admin', 'examiner', 'student')", name="ck_users_role"
+            "name IN ('admin', 'examiner', 'student')", name="ck_roles_name"
         ),
     )
 
-    def set_password(self, password):
-        salt = secrets.token_bytes(_PASSWORD_SALT_LENGTH)
-        derived_key = hashlib.scrypt(
-            password.encode("utf-8"),
-            salt=salt,
-            n=_PASSWORD_SCRYPT_N,
-            r=_PASSWORD_SCRYPT_R,
-            p=_PASSWORD_SCRYPT_P,
-            dklen=_PASSWORD_SCRYPT_KEY_LENGTH,
-        )
-        self.password_hash = f"scrypt${salt.hex()}${derived_key.hex()}"
 
-    def check_password(self, password):
-        try:
-            algorithm, salt_hex, expected_hex = self.password_hash.split("$", 2)
-            if algorithm != "scrypt":
-                return False
-            salt = bytes.fromhex(salt_hex)
-            expected_key = bytes.fromhex(expected_hex)
-        except (AttributeError, ValueError):
-            return False
+class User(db.Model, fsqla.FsUserMixin):
+    __tablename__ = "users"
 
-        actual_key = hashlib.scrypt(
-            password.encode("utf-8"),
-            salt=salt,
-            n=_PASSWORD_SCRYPT_N,
-            r=_PASSWORD_SCRYPT_R,
-            p=_PASSWORD_SCRYPT_P,
-            dklen=_PASSWORD_SCRYPT_KEY_LENGTH,
-        )
-        return hmac.compare_digest(actual_key, expected_key)
+    name = db.Column(db.String(120), nullable=False, index=True)
+    contact = db.Column(db.String(20))
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 
 class ExaminerProfile(db.Model):
