@@ -22,6 +22,7 @@ class LocalDevelopmentConfig(Config):
     SECURITY_PASSWORD_SALT = os.environ.get(
         "SECURITY_PASSWORD_SALT", "emp-local-development-password-salt"
     )
+    SECURITY_LOGIN_USER_TEMPLATE = "auth/login.html"
     SECURITY_REGISTERABLE = False
     SECURITY_SEND_REGISTER_EMAIL = False
     SECURITY_POST_LOGIN_VIEW = "home"
