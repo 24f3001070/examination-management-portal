@@ -5,7 +5,9 @@ from app.models import Role, User
 
 
 def seed_admin(app, user_datastore):
-    admin = User.query.filter(User.roles.any(Role.name == "admin")).first()
+    admin = db.session.scalar(
+        db.select(User).where(User.roles.any(Role.name == "admin"))
+    )
     admin_role = user_datastore.find_or_create_role(
         "admin", description="System administrator"
     )
@@ -19,7 +21,9 @@ def seed_admin(app, user_datastore):
         )
         db.session.commit()
     elif admin.email != app.config["ADMIN_EMAIL"]:
-        email_in_use = User.query.filter_by(email=app.config["ADMIN_EMAIL"]).first()
+        email_in_use = db.session.scalar(
+            db.select(User.id).where(User.email == app.config["ADMIN_EMAIL"])
+        )
         if email_in_use is None:
             admin.email = app.config["ADMIN_EMAIL"]
             db.session.commit()

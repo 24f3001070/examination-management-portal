@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage Bookings</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Bookings</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <table>
+            <thead><tr><th>Booking ID</th><th>Student</th><th>Examination</th><th>Slot and examiner</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.id }}</td>
+                        <td>{{ booking.student.user.name }} ({{ booking.student.student_number }})</td>
+                        <td>{{ booking.exam.name }} ({{ booking.exam_id }})</td>
+                        <td>{{ booking.slot.time_slot.date }} {{ booking.slot.time_slot.start_time }}–{{ booking.slot.time_slot.end_time }}<br>{{ booking.slot.examiner.user.name }}</td>
+                        <td>{{ booking.status }}</td>
+                        <td>
+                            {% if booking.status == "Booked" %}
+                                <form method="post" action="{{ url_for('reschedule_booking', booking_id=booking.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <label>Reschedule or change examiner
+                                        <select name="slot_id" required>
+                                            {% for slot in slots_by_booking[booking.id] %}
+                                                <option value="{{ slot.id }}">{{ slot.time_slot.date }} {{ slot.time_slot.start_time }}–{{ slot.time_slot.end_time }} — {{ slot.examiner.user.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <button type="submit" {% if not slots_by_booking[booking.id] %}disabled{% endif %}>Apply</button>
+                                </form>
+                                <form method="post" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" name="status" value="Cancelled">Cancel booking</button>
+                                    <button type="submit" name="status" value="Completed">Mark completed</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No bookings.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

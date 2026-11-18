@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage Examinations</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Manage Examinations</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <p><a href="{{ url_for('create_examination') }}">Create examination</a></p>
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Type</th><th>Timelines</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for exam in examinations %}
+                    <tr>
+                        <td>{{ exam.id }}</td>
+                        <td>{{ exam.name }}</td>
+                        <td>{{ exam.course.code }} - {{ exam.course.name }}</td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>
+                            Slot creation: {{ exam.slot_creation_start }} – {{ exam.slot_creation_end }}<br>
+                            Booking: {{ exam.slot_booking_start }} – {{ exam.slot_booking_end }}
+                        </td>
+                        <td>{{ exam.status }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_examination', exam_id=exam.id) }}">Edit</a>
+                            <a href="{{ url_for('manage_rubrics', exam_id=exam.id) }}">Rubrics</a>
+                            <a href="{{ url_for('manage_exam_slot_times', exam_id=exam.id) }}">Slot times</a>
+                            <form method="post" action="{{ url_for('update_examination_status', exam_id=exam.id) }}">
+                                {{ action_form.hidden_tag() }}
+                                <select name="status">
+                                    {% for status in ["Draft", "Slot Creation", "Booking Open", "Closed", "Completed"] %}
+                                        <option value="{{ status }}" {% if status == exam.status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Update phase</button>
+                            </form>
+                            <form method="post" action="{{ url_for('delete_examination', exam_id=exam.id) }}">
+                                {{ action_form.hidden_tag() }}
+                                <button type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">No examinations yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

@@ -1,7 +1,6 @@
 from email_validator import EmailNotValidError, validate_email
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
-from flask_wtf import FlaskForm
 from flask_security import auth_required, hash_password, roles_required
 
 from app.extensions import db
@@ -9,7 +8,7 @@ from app.forms import EMPRegisterForm
 from app.models import ExaminerProfile, StudentProfile
 
 
-def register_controllers(app, user_datastore):
+def register_auth_routes(app, user_datastore):
     @app.get("/")
     def home():
         return render_template("base.html")
@@ -25,11 +24,6 @@ def register_controllers(app, user_datastore):
             return redirect(url_for("student_dashboard"))
         return redirect(url_for("home"))
 
-    @app.get("/admin/dashboard")
-    @roles_required("admin")
-    def admin_dashboard():
-        return render_template("admin/admin_dashboard.html")
-
     @app.get("/examiner/dashboard")
     @roles_required("examiner")
     def examiner_dashboard():
@@ -40,40 +34,6 @@ def register_controllers(app, user_datastore):
             flash("Your examiner account is awaiting admin approval.", "warning")
             return redirect(url_for("home"))
         return render_template("examiner/examiner_dashboard.html")
-    
-    @app.route("/admin/manage_examiners", methods=["GET", "POST"])
-    @roles_required("admin")
-    def manage_examiners():
-        form = FlaskForm()
-
-        if request.method == "POST":
-            if not form.validate_on_submit():
-                flash("The approval request could not be validated.", "error")
-                return redirect(url_for("manage_examiners"))
-
-            examiner_id = request.form.get("examiner_id", type=int)
-            examiner = db.session.get(ExaminerProfile, examiner_id)
-
-            if examiner is None or examiner.status != "Pending":
-                flash("The pending examiner could not be found.", "error")
-            else:
-                examiner.status = "Approved"
-                examiner.user.active = True
-                db.session.commit()
-                flash("Examiner approved and activated.", "success")
-
-            return redirect(url_for("manage_examiners"))
-
-        examiners = db.session.scalars(
-            db.select(ExaminerProfile)
-            .where(ExaminerProfile.status == "Pending")
-            .order_by(ExaminerProfile.id)
-        ).all()
-        return render_template(
-            "admin/manage_examiners.html",
-            examiners=examiners,
-            approval_form=form,
-        )
 
     @app.get("/student/dashboard")
     @roles_required("student")
@@ -103,9 +63,11 @@ def register_controllers(app, user_datastore):
                 form.contact.errors.append("Contact number must be exactly 10 digits.")
                 form_is_valid = False
 
-            if form.account_type.data == "student" and StudentProfile.query.filter_by(
-                student_number=student_number
-            ).first():
+            if form.account_type.data == "student" and db.session.scalar(
+                db.select(StudentProfile.id).where(
+                    StudentProfile.student_number == student_number
+                )
+            ):
                 form.student_number.errors.append("Student number is already registered.")
                 form_is_valid = False
 
@@ -118,7 +80,7 @@ def register_controllers(app, user_datastore):
                 name=(form.name.data or "").strip(),
                 email=email,
                 password=hash_password(form.password.data),
-                active= account_type != 'examiner',
+                active=account_type != "examiner",
                 contact=contact,
                 roles=[role],
             )
@@ -148,4 +110,3 @@ def register_controllers(app, user_datastore):
     @app.errorhandler(404)
     def page_not_found(error):
         return render_template("404.html"), 404
-    

@@ -13,3 +13,7 @@ class EMPRegisterForm(FlaskForm):
     contact = StringField("Contact number")
     student_number = StringField("Student number")
     department = StringField("Department")
+
+
+class ActionForm(FlaskForm):
+    pass

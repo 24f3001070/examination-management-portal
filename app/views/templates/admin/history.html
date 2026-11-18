@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Examination and Booking History</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Examination and Booking History</h1>
+        <h2>Examinations</h2>
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Type</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+                {% for exam in examinations %}
+                    <tr><td>{{ exam.id }}</td><td>{{ exam.name }}</td><td>{{ exam.course.code }}</td><td>{{ exam.exam_type }}</td><td>{{ exam.status }}</td><td>{{ exam.created_at }}</td></tr>
+                {% else %}
+                    <tr><td colspan="6">No examinations.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h2>All booking records</h2>
+        <table>
+            <thead><tr><th>Booking ID</th><th>Student</th><th>Examination</th><th>Slot</th><th>Status</th><th>Booked at</th></tr></thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr><td>{{ booking.id }}</td><td>{{ booking.student.user.name }}</td><td>{{ booking.exam.name }}</td><td>{{ booking.slot.time_slot.date }} {{ booking.slot.time_slot.start_time }}</td><td>{{ booking.status }}</td><td>{{ booking.booking_date }}</td></tr>
+                {% else %}
+                    <tr><td colspan="6">No booking records.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h2>Booking history</h2>
+        <table>
+            <thead><tr><th>History ID</th><th>Booking</th><th>Action</th><th>From slot</th><th>To slot</th><th>Performed by user</th><th>Timestamp</th></tr></thead>
+            <tbody>
+                {% for item in histories %}
+                    <tr><td>{{ item.id }}</td><td>{{ item.booking_id }}</td><td>{{ item.action }}</td><td>{{ item.from_slot_id or "" }}</td><td>{{ item.to_slot_id or "" }}</td><td>{{ item.performed_by }}</td><td>{{ item.timestamp }}</td></tr>
+                {% else %}
+                    <tr><td colspan="7">No booking history.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

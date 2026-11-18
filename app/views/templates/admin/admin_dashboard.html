@@ -1,17 +1,21 @@
-<!DOCTYPE HTML>
-<html>  
-    <head>
-        <meta charset="utf-8">
-        <title>Admin Dashboard</title>
-    </head>
-    <body>
-        <div>
-            <a href="{{ url_for('security.logout') }}">Logout</a>
-            <a href="{{ url_for('manage_examiners') }}">Manage Examiners</a>
-        </div>
-        <div>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
         <h1>Admin Dashboard</h1>
-        </div>
-        </body>
-    </body>
+        <ul>
+            <li>Total courses: {{ counts.courses }}</li>
+            <li>Total examinations: {{ counts.examinations }}</li>
+            <li>Total examiners: {{ counts.examiners }}</li>
+            <li>Total students: {{ counts.students }}</li>
+            <li>Total examination slots: {{ counts.slots }}</li>
+            <li>Total bookings: {{ counts.bookings }}</li>
+        </ul>
+    </main>
+</body>
 </html>

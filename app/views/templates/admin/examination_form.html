@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% if exam %}Edit{% else %}Create{% endif %} Examination</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>{% if exam %}Edit{% else %}Create{% endif %} Examination</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <label>Course
+                <select name="course_id" required>
+                    {% for course in courses %}
+                        <option value="{{ course.id }}" {% if exam and exam.course_id == course.id %}selected{% endif %}>{{ course.code }} - {{ course.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Name <input name="name" value="{{ exam.name if exam else '' }}" required></label>
+            <label>Type
+                <select name="exam_type" required>
+                    {% for exam_type in ["Viva", "Practical", "Project Demo", "Assessment"] %}
+                        <option value="{{ exam_type }}" {% if exam and exam.exam_type == exam_type %}selected{% endif %}>{{ exam_type }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Duration in minutes <input type="number" name="duration_minutes" min="1" value="{{ exam.duration_minutes if exam else '' }}" required></label>
+            <label>Maximum marks <input type="number" step="0.01" name="max_marks" min="0.01" value="{{ exam.max_marks if exam else '' }}" required></label>
+            <label>Slot creation starts <input type="datetime-local" name="slot_creation_start" value="{{ exam.slot_creation_start.strftime('%Y-%m-%dT%H:%M') if exam else '' }}" required></label>
+            <label>Slot creation ends <input type="datetime-local" name="slot_creation_end" value="{{ exam.slot_creation_end.strftime('%Y-%m-%dT%H:%M') if exam else '' }}" required></label>
+            <label>Student booking starts <input type="datetime-local" name="slot_booking_start" value="{{ exam.slot_booking_start.strftime('%Y-%m-%dT%H:%M') if exam else '' }}" required></label>
+            <label>Student booking ends <input type="datetime-local" name="slot_booking_end" value="{{ exam.slot_booking_end.strftime('%Y-%m-%dT%H:%M') if exam else '' }}" required></label>
+            <label>Assigned examiners
+                <select name="examiner_ids" multiple required>
+                    {% for examiner in examiners %}
+                        <option value="{{ examiner.id }}" {% if exam and examiner in exam.examiners %}selected{% endif %}>{{ examiner.user.name }} ({{ examiner.department }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Description <textarea name="description">{{ exam.description if exam else '' }}</textarea></label>
+            <button type="submit">Save examination</button>
+        </form>
+    </main>
+</body>
+</html>

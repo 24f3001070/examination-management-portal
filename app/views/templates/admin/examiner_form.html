@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Add Examiner</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Add Examiner</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <label>Name <input name="name" required></label>
+            <label>Email <input type="email" name="email" required></label>
+            <label>Contact <input name="contact" inputmode="numeric" required></label>
+            <label>Department <input name="department" required></label>
+            <label>Temporary password <input type="password" name="password" required></label>
+            <button type="submit">Add examiner</button>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Edit Course</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Edit Course</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <label>Course code <input name="code" value="{{ course.code }}" required></label>
+            <label>Name <input name="name" value="{{ course.name }}" required></label>
+            <label>Description <textarea name="description">{{ course.description or "" }}</textarea></label>
+            <label>Status
+                <select name="status">
+                    <option value="Active" {% if course.status == "Active" %}selected{% endif %}>Active</option>
+                    <option value="Inactive" {% if course.status == "Inactive" %}selected{% endif %}>Inactive</option>
+                </select>
+            </label>
+            <button type="submit">Save course</button>
+        </form>
+    </main>
+</body>
+</html>
