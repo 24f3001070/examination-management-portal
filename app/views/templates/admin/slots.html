@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Examination Slots</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Examination Slots</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <table>
+            <thead><tr><th>Slot ID</th><th>Examination</th><th>Date</th><th>Time</th><th>Examiner</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for slot in slots %}
+                    <tr>
+                        <td>{{ slot.id }}</td><td>{{ slot.exam.name }} ({{ slot.exam_id }})</td>
+                        <td>{{ slot.time_slot.date }}</td><td>{{ slot.time_slot.start_time }}–{{ slot.time_slot.end_time }}</td>
+                        <td>{{ slot.examiner.user.name }}</td><td>{{ displayed_status[slot.id] }}</td>
+                        <td>
+                            {% if displayed_status[slot.id] == "Available" %}
+                                <form method="post" action="{{ url_for('update_slot_status', slot_id=slot.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <input type="hidden" name="status" value="Cancelled">
+                                    <button type="submit">Cancel slot</button>
+                                </form>
+                            {% elif slot.status == "Cancelled" and displayed_status[slot.id] == "Cancelled" %}
+                                <form method="post" action="{{ url_for('update_slot_status', slot_id=slot.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <input type="hidden" name="status" value="Available">
+                                    <button type="submit">Reopen slot</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">No slots have been created.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

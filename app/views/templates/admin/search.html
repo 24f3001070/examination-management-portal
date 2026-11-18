@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Search Records</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Search records</h1>
+        <form method="get">
+            <label>Search by name or ID <input name="q" value="{{ query }}"></label>
+            <button type="submit">Search</button>
+        </form>
+        {% if query %}
+            <h2>Students</h2>
+            <ul>{% for student in students %}<li>{{ student.id }} — {{ student.user.name }} — {{ student.user.email }} — {{ student.student_number }}</li>{% else %}<li>No matching students.</li>{% endfor %}</ul>
+            <h2>Examiners</h2>
+            <ul>{% for examiner in examiners %}<li>{{ examiner.id }} — {{ examiner.user.name }} — {{ examiner.user.email }} — {{ examiner.status }}</li>{% else %}<li>No matching examiners.</li>{% endfor %}</ul>
+            <h2>Examinations</h2>
+            <ul>{% for exam in examinations %}<li><a href="{{ url_for('edit_examination', exam_id=exam.id) }}">{{ exam.id }} — {{ exam.name }} — {{ exam.course.code }}</a></li>{% else %}<li>No matching examinations.</li>{% endfor %}</ul>
+            <h2>Bookings</h2>
+            <ul>{% for booking in bookings %}<li>{{ booking.id }} — {{ booking.student.user.name }} — {{ booking.exam.name }} — {{ booking.status }}</li>{% else %}<li>No matching bookings.</li>{% endfor %}</ul>
+        {% endif %}
+    </main>
+</body>
+</html>

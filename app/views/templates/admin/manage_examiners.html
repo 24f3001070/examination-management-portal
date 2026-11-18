@@ -1,28 +1,54 @@
-<!DOCTYPE HTML>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>Manage Examiners</title>
-    </head>
-    <body>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage Examiners</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
         <h1>Manage Examiners</h1>
-        <div class="examiner-list">
-            {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
-            <h2>Pending Examiner List</h2>
-            <ul>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <p><a href="{{ url_for('add_examiner') }}">Add examiner</a></p>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
                 {% for examiner in examiners %}
-                    <li>
-                        {{ examiner.user.name }} - {{ examiner.user.email }} - {{ examiner.department }} - {{ examiner.status }}
-                        <form method="post" action="{{ url_for('manage_examiners') }}">
-                            {{ approval_form.hidden_tag() }}
-                            <input type="hidden" name="examiner_id" value="{{ examiner.id }}">
-                            <button type="submit">Approve and Activate</button>
-                        </form>
-                    </li>
+                    <tr>
+                        <td>{{ examiner.id }}</td>
+                        <td>{{ examiner.user.name }}</td>
+                        <td>{{ examiner.user.email }}</td>
+                        <td>{{ examiner.user.contact }}</td>
+                        <td>{{ examiner.department }}</td>
+                        <td>{{ examiner.status }}</td>
+                        <td>
+                            {% if examiner.status != "Deactivated" %}
+                                <form method="post" action="{{ url_for('update_examiner_status', examiner_id=examiner.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    {% if examiner.status == "Pending" %}
+                                        <input type="hidden" name="status" value="Approved">
+                                        <button type="submit">Approve and activate</button>
+                                    {% else %}
+                                        <input type="hidden" name="status" value="Deactivated">
+                                        <button type="submit">Deactivate</button>
+                                    {% endif %}
+                                </form>
+                            {% else %}
+                                <form method="post" action="{{ url_for('update_examiner_status', examiner_id=examiner.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <input type="hidden" name="status" value="Approved">
+                                    <button type="submit">Reactivate</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
                 {% else %}
-                    <li>No examiners registered.</li>
+                    <tr><td colspan="7">No examiners registered.</td></tr>
                 {% endfor %}
-            </ul>
-        </div>
-    </body>
+            </tbody>
+        </table>
+    </main>
+</body>
 </html>

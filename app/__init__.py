@@ -3,7 +3,7 @@ import os
 from flask import Flask
 from flask_security import SQLAlchemySessionUserDatastore, Security
 
-from app.controllers import register_controllers
+from app.controller import register_controllers
 from app.extensions import db
 from config import LocalDevelopmentConfig
 from app.models import Role, User

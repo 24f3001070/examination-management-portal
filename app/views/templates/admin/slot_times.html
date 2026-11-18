@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Examination Slot Times</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Slot times for {{ exam.name }}</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <label>Date <input type="date" name="date" required></label>
+            <label>Start time <input type="time" name="start_time" required></label>
+            <label>End time <input type="time" name="end_time" required></label>
+            <button type="submit">Add slot time</button>
+        </form>
+        <table>
+            <thead><tr><th>ID</th><th>Date</th><th>Start</th><th>End</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for slot_time in slot_times %}
+                    <tr>
+                        <td>{{ slot_time.id }}</td><td>{{ slot_time.date }}</td><td>{{ slot_time.start_time }}</td><td>{{ slot_time.end_time }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('delete_exam_slot_time', slot_time_id=slot_time.id) }}">
+                                {{ action_form.hidden_tag() }}
+                                <button type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No slot times defined.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
