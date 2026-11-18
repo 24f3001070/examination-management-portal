@@ -6,7 +6,6 @@ from flask_security import SQLAlchemySessionUserDatastore, Security
 from app.controllers import register_controllers
 from app.extensions import db
 from config import LocalDevelopmentConfig
-from app.forms import EMPRegisterForm
 from app.models import Role, User
 from app.utils.seed import seed_admin
 
@@ -31,7 +30,7 @@ def create_app():
 
     with app.app_context():
         user_datastore = SQLAlchemySessionUserDatastore(db.session, User, Role)
-        Security(app, user_datastore, register_form=EMPRegisterForm)
+        Security(app, user_datastore)
         db.create_all()
         seed_admin(app, user_datastore)
 

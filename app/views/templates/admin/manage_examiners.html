@@ -1,0 +1,28 @@
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Manage Examiners</title>
+    </head>
+    <body>
+        <h1>Manage Examiners</h1>
+        <div class="examiner-list">
+            {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+            <h2>Pending Examiner List</h2>
+            <ul>
+                {% for examiner in examiners %}
+                    <li>
+                        {{ examiner.user.name }} - {{ examiner.user.email }} - {{ examiner.department }} - {{ examiner.status }}
+                        <form method="post" action="{{ url_for('manage_examiners') }}">
+                            {{ approval_form.hidden_tag() }}
+                            <input type="hidden" name="examiner_id" value="{{ examiner.id }}">
+                            <button type="submit">Approve and Activate</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li>No examiners registered.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </body>
+</html>

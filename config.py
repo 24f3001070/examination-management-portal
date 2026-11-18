@@ -27,6 +27,7 @@ class LocalDevelopmentConfig(Config):
     SECURITY_USE_REGISTER_V2 = True
     SECURITY_SEND_REGISTER_EMAIL = False
     SECURITY_POST_LOGIN_VIEW = "post_login_redirect"
+    SECURITY_POST_LOGOUT_VIEW = "security.login"
     ADMIN_NAME = os.environ.get("ADMIN_NAME", "Administrator")
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
