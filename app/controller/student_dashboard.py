@@ -7,6 +7,7 @@ from flask_security import roles_required
 from app.extensions import db
 from app.forms import ActionForm
 from app.models import Booking
+from app.utils.clock import app_now
 
 
 def register_student_dashboard_routes(app):
@@ -18,7 +19,7 @@ def register_student_dashboard_routes(app):
             flash("Student profile was not found.", "error")
             return redirect(url_for("home"))
 
-        now = datetime.now()
+        now = app_now()
         bookings = db.session.scalars(
             db.select(Booking).where(
                 Booking.student_id == student.id,

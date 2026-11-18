@@ -6,6 +6,7 @@ from flask_security import roles_required
 
 from app.extensions import db
 from app.models import Booking, BookingHistory, Slot
+from app.utils.clock import app_now
 
 
 def register_student_history_routes(app):
@@ -17,7 +18,7 @@ def register_student_history_routes(app):
             flash("Student profile was not found.", "error")
             return redirect(url_for("home"))
 
-        now = datetime.now()
+        now = app_now()
         all_bookings = db.session.scalars(
             db.select(Booking)
             .where(Booking.student_id == student.id)

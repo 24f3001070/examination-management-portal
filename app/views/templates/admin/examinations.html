@@ -8,6 +8,7 @@
     {% include "admin/_nav.html" %}
     <main>
         <h1>Manage Examinations</h1>
+        <p>Examination phases follow the configured timeline automatically. An admin-set phase remains until the next scheduled phase boundary.</p>
         {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
         <p><a href="{{ url_for('create_examination') }}">Create examination</a></p>
         <table>

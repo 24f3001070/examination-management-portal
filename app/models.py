@@ -136,6 +136,25 @@ class Exam(db.Model):
     )
 
 
+class ExamStatusOverride(db.Model):
+    __tablename__ = "examination_status_overrides"
+
+    exam_id = db.Column(
+        db.Integer,
+        db.ForeignKey("examinations.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    status = db.Column(db.String(15), nullable=False)
+    changed_at = db.Column(db.DateTime, nullable=False)
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed')",
+            name="ck_examination_status_overrides_status",
+        ),
+    )
+
+
 class ExamExaminer(db.Model):
     __tablename__ = "exam_examiners"
 
@@ -224,7 +243,7 @@ class Slot(db.Model):
 
     __table_args__ = (
         db.CheckConstraint(
-            "status IN ('Available', 'Cancelled', 'Completed')",
+            "status IN ('Available', 'Booked', 'Cancelled', 'Completed')",
             name="ck_slots_status",
         ),
         db.UniqueConstraint("time_slot_id", "examiner_id", name="uq_slot_time_examiner"),

@@ -5,7 +5,19 @@ from sqlalchemy import func
 from app.controller.helpers import _apply_examination_form
 from app.extensions import db
 from app.forms import ActionForm
-from app.models import Booking, Course, Exam, ExamExaminer, ExaminerProfile, ExamSlotTime, Rubric, Slot, User
+from app.models import (
+    Booking,
+    Course,
+    Exam,
+    ExamExaminer,
+    ExaminerProfile,
+    ExamSlotTime,
+    ExamStatusOverride,
+    Rubric,
+    Slot,
+    User,
+)
+from app.utils.clock import app_now
 
 
 def register_examinations_routes(app):
@@ -113,6 +125,12 @@ def register_examinations_routes(app):
             flash("The examination status could not be updated.", "error")
         else:
             exam.status = status
+            override = db.session.get(ExamStatusOverride, exam.id)
+            if override is None:
+                override = ExamStatusOverride(exam_id=exam.id, status=status)
+                db.session.add(override)
+            override.status = status
+            override.changed_at = app_now()
             db.session.commit()
             flash("Examination status updated.", "success")
         return redirect(url_for("manage_examinations"))

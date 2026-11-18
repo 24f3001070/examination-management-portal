@@ -53,8 +53,8 @@ def _apply_examination_form(exam):
         return "Duration and maximum marks must be greater than zero."
     if not all((creation_start, creation_end, booking_start, booking_end)):
         return "Enter all four timeline dates and times."
-    if creation_end < creation_start or booking_end < booking_start:
-        return "Each timeline end must be after its start."
+    if not creation_start <= creation_end <= booking_start <= booking_end:
+        return "Set the timeline in order: slot creation, then student booking."
     if not examiner_ids:
         return "Assign at least one approved examiner."
     if examiner_ids:

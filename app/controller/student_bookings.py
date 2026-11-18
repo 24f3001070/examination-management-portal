@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.forms import ActionForm
 from app.models import Booking, BookingHistory, Course, Exam, Slot
+from app.utils.clock import app_now
 
 
 def register_student_booking_routes(app):
@@ -38,7 +39,7 @@ def register_student_booking_routes(app):
                 Course.status == "Active",
             )
         )
-        now = datetime.now()
+        now = app_now()
         if (
             exam is None
             or exam.status != "Booking Open"
@@ -83,6 +84,7 @@ def register_student_booking_routes(app):
             return redirect(url_for("student_examination_detail", exam_id=exam_id))
 
         booking = Booking(student=student, slot=slot, exam=exam, status="Booked")
+        slot.status = "Booked"
         db.session.add(booking)
         try:
             db.session.flush()
@@ -118,11 +120,12 @@ def register_student_booking_routes(app):
         if booking.status != "Booked":
             flash("Only active bookings can be cancelled.", "error")
             return redirect(url_for("student_examinations"))
-        if datetime.now() >= booking.exam.slot_booking_end:
+        if app_now() >= booking.exam.slot_booking_end:
             flash("The cancellation deadline has passed.", "error")
             return redirect(url_for("student_examination_detail", exam_id=booking.exam_id))
 
         booking.status = "Cancelled"
+        booking.slot.status = "Available"
         db.session.add(
             BookingHistory(
                 booking=booking,

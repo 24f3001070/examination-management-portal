@@ -127,6 +127,9 @@ def register_scheduling_routes(app):
             return redirect(url_for("manage_bookings"))
 
         old_slot_id = booking.slot_id
+        old_slot = booking.slot
+        old_slot.status = "Available"
+        new_slot.status = "Booked"
         booking.slot_id = new_slot.id
         db.session.add(
             BookingHistory(
@@ -156,6 +159,7 @@ def register_scheduling_routes(app):
             return redirect(url_for("manage_bookings"))
 
         booking.status = status
+        booking.slot.status = "Completed" if status == "Completed" else "Available"
         db.session.add(
             BookingHistory(
                 booking=booking,

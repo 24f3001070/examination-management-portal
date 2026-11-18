@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from flask_security import roles_required
@@ -8,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.forms import ActionForm
 from app.models import Booking, Exam, ExamSlotTime, ExaminerProfile, Slot
+from app.utils.clock import app_now
 
 
 def register_examiner_slot_routes(app):
@@ -27,7 +26,6 @@ def register_examiner_slot_routes(app):
         ).all()
         slot_times_by_exam = {}
         slots_by_exam = {}
-        now = datetime.now()
         for exam in examinations:
             slot_times_by_exam[exam.id] = db.session.scalars(
                 db.select(ExamSlotTime)
@@ -44,7 +42,7 @@ def register_examiner_slot_routes(app):
             examinations=examinations,
             slot_times_by_exam=slot_times_by_exam,
             slots_by_exam=slots_by_exam,
-            now=now,
+            now=app_now(),
             action_form=ActionForm(),
         )
 
@@ -58,7 +56,7 @@ def register_examiner_slot_routes(app):
 
         examiner = current_user.examiner_profile
         exam = db.session.get(Exam, exam_id)
-        now = datetime.now()
+        now = app_now()
         if examiner is None or examiner.status != "Approved" or not current_user.active:
             flash("Your examiner account is awaiting admin approval.", "warning")
             return redirect(url_for("home"))
@@ -112,10 +110,15 @@ def register_examiner_slot_routes(app):
         if slot is None or slot.examiner_id != examiner.id:
             flash("Slot not found.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if datetime.now() >= slot.exam.slot_booking_start:
+        if (
+            app_now() >= slot.exam.slot_booking_start
+            or slot.exam.status in ("Booking Open", "Completed")
+        ):
             flash("Slots can only be changed before student booking starts.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if db.session.scalar(db.select(Booking.id).where(Booking.slot_id == slot.id)):
+        if slot.status != "Available" or db.session.scalar(
+            db.select(Booking.id).where(Booking.slot_id == slot.id)
+        ):
             flash("A slot with booking history cannot be changed.", "error")
             return redirect(url_for("manage_examiner_slots"))
 
@@ -156,10 +159,15 @@ def register_examiner_slot_routes(app):
         if slot is None or slot.examiner_id != examiner.id:
             flash("Slot not found.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if datetime.now() >= slot.exam.slot_booking_start:
+        if (
+            app_now() >= slot.exam.slot_booking_start
+            or slot.exam.status in ("Booking Open", "Completed")
+        ):
             flash("Slots can only be removed before student booking starts.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if db.session.scalar(db.select(Booking.id).where(Booking.slot_id == slot.id)):
+        if slot.status != "Available" or db.session.scalar(
+            db.select(Booking.id).where(Booking.slot_id == slot.id)
+        ):
             flash("A slot with booking history cannot be removed.", "error")
             return redirect(url_for("manage_examiner_slots"))
 

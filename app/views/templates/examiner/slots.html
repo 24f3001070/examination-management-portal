@@ -40,7 +40,7 @@
                                 <td>{{ slot.time_slot.end_time }}</td>
                                 <td>{{ slot.status }}</td>
                                 <td>
-                                    {% if now < exam.slot_booking_start %}
+                                    {% if now < exam.slot_booking_start and exam.status not in ("Booking Open", "Completed") and slot.status == "Available" %}
                                         <form method="post" action="{{ url_for('update_examiner_slot', slot_id=slot.id) }}">
                                             {{ action_form.hidden_tag() }}
                                             <label for="slot-{{ slot.id }}">Change time</label>

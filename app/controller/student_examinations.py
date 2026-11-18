@@ -8,6 +8,7 @@ from sqlalchemy import or_
 from app.extensions import db
 from app.forms import ActionForm
 from app.models import Booking, Course, Exam, ExaminerProfile, Slot, User
+from app.utils.clock import app_now
 
 
 def register_student_examination_routes(app):
@@ -69,7 +70,7 @@ def register_student_examination_routes(app):
         if exam is None or exam.course.status != "Active":
             return render_template("404.html"), 404
 
-        now = datetime.now()
+        now = app_now()
         student = current_user.student_profile
         current_booking = None
         if student is not None:
