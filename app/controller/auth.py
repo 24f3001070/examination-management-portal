@@ -2,10 +2,11 @@ from email_validator import EmailNotValidError, validate_email
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from flask_security import auth_required, hash_password, roles_required
+from sqlalchemy import func
 
 from app.extensions import db
-from app.forms import EMPRegisterForm
-from app.models import ExaminerProfile, StudentProfile
+from app.forms import ActionForm, EMPRegisterForm
+from app.models import Booking, Evaluation, Exam, ExaminerProfile, Slot, StudentProfile
 
 
 def register_auth_routes(app, user_datastore):
@@ -30,10 +31,102 @@ def register_auth_routes(app, user_datastore):
         if (
             current_user.examiner_profile is None
             or current_user.examiner_profile.status != "Approved"
+            or not current_user.active
         ):
             flash("Your examiner account is awaiting admin approval.", "warning")
             return redirect(url_for("home"))
-        return render_template("examiner/examiner_dashboard.html")
+
+        examiner = current_user.examiner_profile
+        examinations = db.session.scalars(
+            db.select(Exam)
+            .join(Exam.examiners)
+            .where(ExaminerProfile.id == examiner.id)
+            .order_by(Exam.id.desc())
+        ).all()
+        slot_counts = dict(
+            db.session.execute(
+                db.select(Slot.exam_id, func.count(Slot.id))
+                .where(Slot.examiner_id == examiner.id)
+                .group_by(Slot.exam_id)
+            ).all()
+        )
+        booked_counts = dict(
+            db.session.execute(
+                db.select(Slot.exam_id, func.count(Booking.id))
+                .join(Booking, Booking.slot_id == Slot.id)
+                .where(
+                    Slot.examiner_id == examiner.id,
+                    Booking.status == "Booked",
+                )
+                .group_by(Slot.exam_id)
+            ).all()
+        )
+        pending_evaluation_counts = dict(
+            db.session.execute(
+                db.select(Slot.exam_id, func.count(Booking.id))
+                .join(Booking, Booking.slot_id == Slot.id)
+                .outerjoin(Evaluation, Evaluation.booking_id == Booking.id)
+                .where(
+                    Slot.examiner_id == examiner.id,
+                    Booking.status == "Completed",
+                    Evaluation.id.is_(None),
+                )
+                .group_by(Slot.exam_id)
+            ).all()
+        )
+        examination_summary = [
+            {
+                "exam": exam,
+                "slots_created": slot_counts.get(exam.id, 0),
+                "students_booked": booked_counts.get(exam.id, 0),
+                "pending_evaluations": pending_evaluation_counts.get(exam.id, 0),
+            }
+            for exam in examinations
+        ]
+        totals = {
+            "examinations": len(examinations),
+            "slots_created": sum(slot_counts.values()),
+            "students_booked": sum(booked_counts.values()),
+            "pending_evaluations": sum(pending_evaluation_counts.values()),
+        }
+        return render_template(
+            "examiner/examiner_dashboard.html",
+            examination_summary=examination_summary,
+            totals=totals,
+        )
+
+    @app.route("/examiner/profile", methods=["GET", "POST"])
+    @roles_required("examiner")
+    def examiner_profile():
+        profile = current_user.examiner_profile
+        if profile is None or profile.status != "Approved" or not current_user.active:
+            flash("Your examiner account is awaiting admin approval.", "warning")
+            return redirect(url_for("home"))
+
+        if request.method == "POST":
+            form = ActionForm()
+            if not form.validate_on_submit():
+                flash("The profile update could not be validated.", "error")
+                return redirect(url_for("examiner_profile"))
+
+            name = request.form.get("name", "").strip()
+            contact = request.form.get("contact", "").strip()
+            department = request.form.get("department", "").strip()
+            if not name or not department:
+                flash("Name and department are required.", "error")
+                return redirect(url_for("examiner_profile"))
+            if len(contact) != 10 or not contact.isdigit():
+                flash("Contact number must be exactly 10 digits.", "error")
+                return redirect(url_for("examiner_profile"))
+
+            current_user.name = name
+            current_user.contact = contact
+            profile.department = department
+            db.session.commit()
+            flash("Profile updated.", "success")
+            return redirect(url_for("examiner_profile"))
+
+        return render_template("examiner/profile.html", action_form=ActionForm())
 
     @app.get("/student/dashboard")
     @roles_required("student")

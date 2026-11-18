@@ -5,7 +5,40 @@
         <title>Examiner Dashboard</title>
     </head>
     <body>
+        <a href="{{ url_for('examiner_profile') }}">Update Profile</a>
         <a href="{{ url_for('security.logout') }}">Logout</a>
         <h1>Examiner Dashboard</h1>
+        <section>
+            <h2>Overview</h2>
+            <ul>
+                <li>Assigned examinations: {{ totals.examinations }}</li>
+                <li>Examination slots created: {{ totals.slots_created }}</li>
+                <li>Students currently booked: {{ totals.students_booked }}</li>
+                <li>Pending evaluations: {{ totals.pending_evaluations }}</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Assigned Examinations</h2>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Examination</th><th>Course</th><th>Status</th><th>Slots</th><th>Students booked</th><th>Pending evaluations</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in examination_summary %}
+                        <tr>
+                            <td>{{ item.exam.id }}</td>
+                            <td>{{ item.exam.name }}</td>
+                            <td>{{ item.exam.course.code }} — {{ item.exam.course.name }}</td>
+                            <td>{{ item.exam.status }}</td>
+                            <td>{{ item.slots_created }}</td>
+                            <td>{{ item.students_booked }}</td>
+                            <td>{{ item.pending_evaluations }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7">No examinations assigned.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
     </body>
 </html>
