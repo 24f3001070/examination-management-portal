@@ -11,7 +11,7 @@ from app.models import ExaminerProfile, StudentProfile
 def register_auth_routes(app, user_datastore):
     @app.get("/")
     def home():
-        return render_template("base.html")
+        return redirect(url_for("security.login"))
 
     @app.get("/post-login")
     @auth_required()
