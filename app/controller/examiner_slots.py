@@ -27,7 +27,7 @@ def register_examiner_slot_routes(app):
         ).all()
         slot_times_by_exam = {}
         slots_by_exam = {}
-        now = datetime.utcnow()
+        now = datetime.now()
         for exam in examinations:
             slot_times_by_exam[exam.id] = db.session.scalars(
                 db.select(ExamSlotTime)
@@ -58,7 +58,7 @@ def register_examiner_slot_routes(app):
 
         examiner = current_user.examiner_profile
         exam = db.session.get(Exam, exam_id)
-        now = datetime.utcnow()
+        now = datetime.now()
         if examiner is None or examiner.status != "Approved" or not current_user.active:
             flash("Your examiner account is awaiting admin approval.", "warning")
             return redirect(url_for("home"))
@@ -112,7 +112,7 @@ def register_examiner_slot_routes(app):
         if slot is None or slot.examiner_id != examiner.id:
             flash("Slot not found.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if datetime.utcnow() >= slot.exam.slot_booking_start:
+        if datetime.now() >= slot.exam.slot_booking_start:
             flash("Slots can only be changed before student booking starts.", "error")
             return redirect(url_for("manage_examiner_slots"))
         if db.session.scalar(db.select(Booking.id).where(Booking.slot_id == slot.id)):
@@ -156,7 +156,7 @@ def register_examiner_slot_routes(app):
         if slot is None or slot.examiner_id != examiner.id:
             flash("Slot not found.", "error")
             return redirect(url_for("manage_examiner_slots"))
-        if datetime.utcnow() >= slot.exam.slot_booking_start:
+        if datetime.now() >= slot.exam.slot_booking_start:
             flash("Slots can only be removed before student booking starts.", "error")
             return redirect(url_for("manage_examiner_slots"))
         if db.session.scalar(db.select(Booking.id).where(Booking.slot_id == slot.id)):
