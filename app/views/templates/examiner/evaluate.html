@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Evaluate Student</title>
+</head>
+<body>
+    <main>
+        <h1>Evaluate Student</h1>
+        <p>Student: {{ booking.student.user.name }} ({{ booking.student.student_number }})</p>
+        <p>Examination: {{ booking.exam.name }}</p>
+        <p>Final mark is calculated from criterion weightages and scaled to {{ booking.exam.max_marks }} maximum marks.</p>
+        {% for message in errors.values() %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <table>
+                <thead><tr><th>Criterion</th><th>Description</th><th>Maximum marks</th><th>Marks awarded</th></tr></thead>
+                <tbody>
+                    {% for rubric in rubrics %}
+                        <tr>
+                            <td>{{ rubric.criterion_name }} ({{ rubric.weightage }}%)</td>
+                            <td>{{ rubric.description or "" }}</td>
+                            <td>{{ rubric.max_marks }}</td>
+                            <td><input type="number" name="score_{{ rubric.id }}" min="0" max="{{ rubric.max_marks }}" step="0.01" value="{{ score_values.get(rubric.id, '') }}" required></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <label>Remarks <textarea name="remarks">{{ evaluation.remarks if evaluation and evaluation.remarks else "" }}</textarea></label>
+            <button type="submit">Submit evaluation</button>
+        </form>
+        <p><a href="{{ url_for('examiner_bookings') }}">Back to booked students</a></p>
+    </main>
+</body>
+</html>

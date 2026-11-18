@@ -10,7 +10,7 @@
         {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
         <table>
             <thead>
-                <tr><th>Student</th><th>Student number</th><th>Examination</th><th>Course</th><th>Slot</th><th>Booking status</th><th>Evaluation status</th></tr>
+                <tr><th>Student</th><th>Student number</th><th>Examination</th><th>Course</th><th>Slot</th><th>Booking status</th><th>Evaluation status</th><th>Action</th></tr>
             </thead>
             <tbody>
                 {% for booking in bookings %}
@@ -22,9 +22,18 @@
                         <td>{{ booking.slot.time_slot.date }} {{ booking.slot.time_slot.start_time }}–{{ booking.slot.time_slot.end_time }}</td>
                         <td>{{ booking.status }}</td>
                         <td>{{ booking.evaluation.status if booking.evaluation else "Not evaluated" }}</td>
+                        <td>
+                            {% if booking.status == "Completed" and (not booking.evaluation or booking.evaluation.status == "Submitted") %}
+                                <a href="{{ url_for('evaluate_booking', booking_id=booking.id) }}">{{ "Edit evaluation" if booking.evaluation else "Evaluate" }}</a>
+                            {% elif booking.status != "Completed" %}
+                                Awaiting completion
+                            {% else %}
+                                Published
+                            {% endif %}
+                        </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="7">No students are currently booked into your slots.</td></tr>
+                    <tr><td colspan="8">No students are currently booked into your slots.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
