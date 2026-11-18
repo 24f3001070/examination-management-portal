@@ -10,6 +10,7 @@ from app.controller.records import register_records_routes
 from app.controller.rubrics import register_rubrics_routes
 from app.controller.scheduling import register_scheduling_routes
 from app.controller.slot_times import register_slot_times_routes
+from app.controller.student_profile import register_student_profile_routes
 
 
 def register_controllers(app, user_datastore):
@@ -25,3 +26,4 @@ def register_controllers(app, user_datastore):
     register_people_routes(app, user_datastore)
     register_scheduling_routes(app)
     register_records_routes(app)
+    register_student_profile_routes(app)

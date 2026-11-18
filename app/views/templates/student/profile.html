@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Student Profile</title>
+</head>
+<body>
+    <main>
+        <h1>Student Profile</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <form method="post">
+            {{ action_form.hidden_tag() }}
+            <div>
+                <label for="name">Full name</label>
+                <input id="name" name="name" value="{{ current_user.name }}" required>
+            </div>
+            <div>
+                <label for="email">Email address</label>
+                <input id="email" value="{{ current_user.email }}" readonly>
+            </div>
+            <div>
+                <label for="student_number">Student number</label>
+                <input id="student_number" value="{{ current_user.student_profile.student_number }}" readonly>
+            </div>
+            <div>
+                <label for="contact">Contact number</label>
+                <input id="contact" name="contact" value="{{ current_user.contact or '' }}" inputmode="numeric" required>
+            </div>
+            <div>
+                <label for="department">Department</label>
+                <input id="department" name="department" value="{{ current_user.student_profile.department or '' }}">
+            </div>
+            <button type="submit">Save profile</button>
+        </form>
+        <p><a href="{{ url_for('student_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>
