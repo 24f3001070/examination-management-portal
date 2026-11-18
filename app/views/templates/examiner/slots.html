@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage Examination Slots</title>
+</head>
+<body>
+    <main>
+        <h1>Manage Examination Slots</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        {% for exam in examinations %}
+            <section>
+                <h2>{{ exam.name }} — {{ exam.course.code }} {{ exam.course.name }}</h2>
+                <p>Slot creation: {{ exam.slot_creation_start }} – {{ exam.slot_creation_end }}</p>
+                <p>Student booking starts: {{ exam.slot_booking_start }}</p>
+                {% if exam.status == 'Slot Creation' and exam.slot_creation_start <= now <= exam.slot_creation_end and slot_times_by_exam[exam.id] %}
+                    <form method="post" action="{{ url_for('create_examiner_slot', exam_id=exam.id) }}">
+                        {{ action_form.hidden_tag() }}
+                        <label for="new-slot-{{ exam.id }}">Available examination time</label>
+                        <select id="new-slot-{{ exam.id }}" name="slot_time_id" required>
+                            {% for slot_time in slot_times_by_exam[exam.id] %}
+                                <option value="{{ slot_time.id }}">{{ slot_time.date }} {{ slot_time.start_time }}–{{ slot_time.end_time }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Add my availability</button>
+                    </form>
+                {% elif not slot_times_by_exam[exam.id] %}
+                    <p>No examination times have been configured by the admin.</p>
+                {% else %}
+                    <p>Slot creation is currently closed.</p>
+                {% endif %}
+                <h3>Your slots</h3>
+                <table>
+                    <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        {% for slot in slots_by_exam[exam.id] %}
+                            <tr>
+                                <td>{{ slot.time_slot.date }}</td>
+                                <td>{{ slot.time_slot.start_time }}</td>
+                                <td>{{ slot.time_slot.end_time }}</td>
+                                <td>{{ slot.status }}</td>
+                                <td>
+                                    {% if now < exam.slot_booking_start %}
+                                        <form method="post" action="{{ url_for('update_examiner_slot', slot_id=slot.id) }}">
+                                            {{ action_form.hidden_tag() }}
+                                            <label for="slot-{{ slot.id }}">Change time</label>
+                                            <select id="slot-{{ slot.id }}" name="slot_time_id" required>
+                                                {% for slot_time in slot_times_by_exam[exam.id] %}
+                                                    <option value="{{ slot_time.id }}" {% if slot_time.id == slot.time_slot_id %}selected{% endif %}>{{ slot_time.date }} {{ slot_time.start_time }}–{{ slot_time.end_time }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit">Update</button>
+                                        </form>
+                                        <form method="post" action="{{ url_for('delete_examiner_slot', slot_id=slot.id) }}">
+                                            {{ action_form.hidden_tag() }}
+                                            <button type="submit">Remove</button>
+                                        </form>
+                                    {% else %}
+                                        <span>Changes closed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5">You have not selected any slots.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% else %}
+            <p>No examinations are assigned to you.</p>
+        {% endfor %}
+        <p><a href="{{ url_for('examiner_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>

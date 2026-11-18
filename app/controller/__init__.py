@@ -1,7 +1,9 @@
 from app.controller.auth import register_auth_routes
 from app.controller.courses import register_courses_routes
 from app.controller.dashboard import register_dashboard_routes
+from app.controller.examiner_bookings import register_examiner_booking_routes
 from app.controller.examinations import register_examinations_routes
+from app.controller.examiner_slots import register_examiner_slot_routes
 from app.controller.people import register_people_routes
 from app.controller.records import register_records_routes
 from app.controller.rubrics import register_rubrics_routes
@@ -12,9 +14,11 @@ from app.controller.slot_times import register_slot_times_routes
 def register_controllers(app, user_datastore):
     register_auth_routes(app, user_datastore)
     register_dashboard_routes(app)
+    register_examiner_booking_routes(app)
     register_courses_routes(app)
     register_examinations_routes(app)
     register_slot_times_routes(app)
+    register_examiner_slot_routes(app)
     register_rubrics_routes(app)
     register_people_routes(app, user_datastore)
     register_scheduling_routes(app)
