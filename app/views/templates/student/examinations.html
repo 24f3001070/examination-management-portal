@@ -6,6 +6,7 @@
 </head>
 <body>
     <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
         <h1>Available Examinations</h1>
         <form method="get">
             <label for="q">Search examinations</label>

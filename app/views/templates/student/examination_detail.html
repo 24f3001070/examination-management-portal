@@ -6,6 +6,7 @@
 </head>
 <body>
     <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
         <h1>{{ exam.name }}</h1>
         <dl>
             <dt>Course</dt><dd>{{ exam.course.code }} — {{ exam.course.name }}</dd>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Examination History</title>
+</head>
+<body>
+    <main>
+        <h1>Examination History</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <section>
+            <h2>Past and Cancelled Examinations</h2>
+            <table>
+                <thead><tr><th>Date</th><th>Time</th><th>Examination</th><th>Course</th><th>Examiner</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for booking in historical_bookings %}
+                        <tr>
+                            <td>{{ booking.slot.time_slot.date }}</td>
+                            <td>{{ booking.slot.time_slot.start_time }}–{{ booking.slot.time_slot.end_time }}</td>
+                            <td>{{ booking.exam.name }}</td>
+                            <td>{{ booking.exam.course.code }} — {{ booking.exam.course.name }}</td>
+                            <td>{{ booking.slot.examiner.user.name }}</td>
+                            <td>{{ booking.status }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6">No past or cancelled examinations.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        <section>
+            <h2>Booking Activity</h2>
+            <table>
+                <thead><tr><th>Date and time</th><th>Examination</th><th>Action</th><th>From slot</th><th>To slot</th></tr></thead>
+                <tbody>
+                    {% for event in booking_history %}
+                        {% set from_slot = history_slots.get(event.from_slot_id) %}
+                        {% set to_slot = history_slots.get(event.to_slot_id) %}
+                        <tr>
+                            <td>{{ event.timestamp }}</td>
+                            <td>{{ event.booking.exam.name }} (booking {{ event.booking_id }})</td>
+                            <td>{{ event.action }}</td>
+                            <td>{% if from_slot %}{{ from_slot.time_slot.date }} {{ from_slot.time_slot.start_time }}–{{ from_slot.time_slot.end_time }}{% else %}—{% endif %}</td>
+                            <td>{% if to_slot %}{{ to_slot.time_slot.date }} {{ to_slot.time_slot.start_time }}–{{ to_slot.time_slot.end_time }}{% else %}—{% endif %}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5">No booking activity recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        <p><a href="{{ url_for('student_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>

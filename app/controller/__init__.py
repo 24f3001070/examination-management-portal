@@ -13,6 +13,9 @@ from app.controller.slot_times import register_slot_times_routes
 from app.controller.student_profile import register_student_profile_routes
 from app.controller.student_examinations import register_student_examination_routes
 from app.controller.student_bookings import register_student_booking_routes
+from app.controller.student_dashboard import register_student_dashboard_routes
+from app.controller.student_history import register_student_history_routes
+from app.controller.results import register_result_routes
 
 
 def register_controllers(app, user_datastore):
@@ -31,3 +34,6 @@ def register_controllers(app, user_datastore):
     register_student_profile_routes(app)
     register_student_examination_routes(app)
     register_student_booking_routes(app)
+    register_student_dashboard_routes(app)
+    register_student_history_routes(app)
+    register_result_routes(app)

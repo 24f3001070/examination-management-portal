@@ -45,7 +45,13 @@ def register_student_booking_routes(app):
             or not exam.slot_booking_start <= now <= exam.slot_booking_end
         ):
             flash("Booking for this examination is closed.", "error")
-            return redirect(url_for("student_examination_detail", exam_id=exam_id))
+            if (
+                exam is not None
+                and exam.course.status == "Active"
+                and exam.status in ("Slot Creation", "Booking Open")
+            ):
+                return redirect(url_for("student_examination_detail", exam_id=exam_id))
+            return redirect(url_for("student_examinations"))
         if (
             slot.status != "Available"
             or slot.examiner.status != "Approved"

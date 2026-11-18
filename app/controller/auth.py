@@ -128,11 +128,6 @@ def register_auth_routes(app, user_datastore):
 
         return render_template("examiner/profile.html", action_form=ActionForm())
 
-    @app.get("/student/dashboard")
-    @roles_required("student")
-    def student_dashboard():
-        return render_template("student/student_dashboard.html")
-
     @app.route("/register", methods=["GET", "POST"])
     def register():
         form = EMPRegisterForm()

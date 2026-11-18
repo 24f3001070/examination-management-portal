@@ -5,9 +5,42 @@
         <title>Student Dashboard</title>
     </head>
     <body>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
         <a href="{{ url_for('student_profile') }}">Update Profile</a>
         <a href="{{ url_for('student_examinations') }}">Browse Examinations</a>
+        <a href="{{ url_for('student_history') }}">Examination History</a>
+        <a href="{{ url_for('student_results') }}">Published Results</a>
         <a href="{{ url_for('security.logout') }}">Logout</a>
         <h1>Student Dashboard</h1>
+        <section>
+            <h2>Upcoming Examinations and Schedule</h2>
+            <table>
+                <thead><tr><th>Date</th><th>Time</th><th>Examination</th><th>Course</th><th>Examiner</th><th>Booking status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for item in upcoming_bookings %}
+                        {% set booking = item.booking %}
+                        <tr>
+                            <td>{{ booking.slot.time_slot.date }}</td>
+                            <td>{{ booking.slot.time_slot.start_time }}–{{ booking.slot.time_slot.end_time }}</td>
+                            <td>{{ booking.exam.name }}</td>
+                            <td>{{ booking.exam.course.code }} — {{ booking.exam.course.name }}</td>
+                            <td>{{ booking.slot.examiner.user.name }}</td>
+                            <td>{{ booking.status }}</td>
+                            <td>
+                                <a href="{{ url_for('student_examination_detail', exam_id=booking.exam_id) }}">View examination</a>
+                                {% if item.can_cancel %}
+                                    <form method="post" action="{{ url_for('cancel_student_booking', booking_id=booking.id) }}">
+                                        {{ action_form.hidden_tag() }}
+                                        <button type="submit">Cancel booking</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7">You have no upcoming examinations.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
     </body>
 </html>

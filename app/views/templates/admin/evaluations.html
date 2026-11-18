@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage Evaluations</title>
+</head>
+<body>
+    {% include "admin/_nav.html" %}
+    <main>
+        <h1>Evaluations and Result Publication</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <table>
+            <thead><tr><th>Student</th><th>Examination</th><th>Marks</th><th>Remarks</th><th>Examiner</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for evaluation in evaluations %}
+                    <tr>
+                        <td>{{ evaluation.booking.student.user.name }} ({{ evaluation.booking.student.student_number }})</td>
+                        <td>{{ evaluation.booking.exam.name }} ({{ evaluation.booking.exam_id }})</td>
+                        <td>{{ evaluation.total_marks }} / {{ evaluation.booking.exam.max_marks }}</td>
+                        <td>{{ evaluation.remarks or "" }}</td>
+                        <td>{{ evaluation.examiner.user.name }}</td>
+                        <td>{{ evaluation.status }}</td>
+                        <td>
+                            {% if evaluation.status == "Submitted" and evaluation.booking.status == "Completed" %}
+                                <form method="post" action="{{ url_for('publish_evaluation', evaluation_id=evaluation.id) }}">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit">Publish result</button>
+                                </form>
+                            {% elif evaluation.status == "Published" %}
+                                Published
+                            {% else %}
+                                Awaiting examination completion
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="7">
+                            <strong>Rubric:</strong>
+                            {% for score in evaluation.scores %}
+                                {{ score.rubric.criterion_name }}: {{ score.marks }}/{{ score.rubric.max_marks }}{% if not loop.last %}; {% endif %}
+                            {% else %}
+                                No criterion scores recorded.
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">No evaluations have been submitted.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

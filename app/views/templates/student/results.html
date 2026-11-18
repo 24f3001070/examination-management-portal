@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Published Results</title>
+</head>
+<body>
+    <main>
+        <h1>Published Results and Feedback</h1>
+        {% for evaluation in evaluations %}
+            <section>
+                <h2>{{ evaluation.booking.exam.name }}</h2>
+                <p>Course: {{ evaluation.booking.exam.course.code }} — {{ evaluation.booking.exam.course.name }}</p>
+                <p>Examination date: {{ evaluation.booking.slot.time_slot.date }} {{ evaluation.booking.slot.time_slot.start_time }}–{{ evaluation.booking.slot.time_slot.end_time }}</p>
+                <p>Result: {{ evaluation.total_marks }} / {{ evaluation.booking.exam.max_marks }}</p>
+                <p>Evaluated by: {{ evaluation.examiner.user.name }}</p>
+                <p>Published feedback: {{ evaluation.remarks or "No remarks provided." }}</p>
+                <h3>Rubric breakdown</h3>
+                <table>
+                    <thead><tr><th>Criterion</th><th>Marks</th><th>Maximum marks</th><th>Weightage</th></tr></thead>
+                    <tbody>
+                        {% for score in evaluation.scores %}
+                            <tr>
+                                <td>{{ score.rubric.criterion_name }}</td>
+                                <td>{{ score.marks }}</td>
+                                <td>{{ score.rubric.max_marks }}</td>
+                                <td>{{ score.rubric.weightage }}%</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4">No rubric breakdown recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        {% else %}
+            <p>No results have been published yet.</p>
+        {% endfor %}
+        <p><a href="{{ url_for('student_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>
