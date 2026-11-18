@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Booked Students</title>
+</head>
+<body>
+    <main>
+        <h1>Booked Students</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<p>{{ message }}</p>{% endfor %}
+        <table>
+            <thead>
+                <tr><th>Student</th><th>Student number</th><th>Examination</th><th>Course</th><th>Slot</th><th>Booking status</th><th>Evaluation status</th></tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.student.user.name }}</td>
+                        <td>{{ booking.student.student_number }}</td>
+                        <td>{{ booking.exam.name }} ({{ booking.exam.id }})</td>
+                        <td>{{ booking.exam.course.code }} — {{ booking.exam.course.name }}</td>
+                        <td>{{ booking.slot.time_slot.date }} {{ booking.slot.time_slot.start_time }}–{{ booking.slot.time_slot.end_time }}</td>
+                        <td>{{ booking.status }}</td>
+                        <td>{{ booking.evaluation.status if booking.evaluation else "Not evaluated" }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">No students are currently booked into your slots.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="{{ url_for('examiner_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>
