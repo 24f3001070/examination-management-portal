@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ exam.name }}</title>
+</head>
+<body>
+    <main>
+        <h1>{{ exam.name }}</h1>
+        <dl>
+            <dt>Course</dt><dd>{{ exam.course.code }} — {{ exam.course.name }}</dd>
+            <dt>Type</dt><dd>{{ exam.exam_type }}</dd>
+            <dt>Duration</dt><dd>{{ exam.duration_minutes }} minutes</dd>
+            <dt>Maximum marks</dt><dd>{{ exam.max_marks }}</dd>
+            <dt>Status</dt><dd>{{ exam.status }}</dd>
+            <dt>Description</dt><dd>{{ exam.description or "No description provided." }}</dd>
+            <dt>Booking window</dt><dd>{{ exam.slot_booking_start }} – {{ exam.slot_booking_end }}</dd>
+        </dl>
+        <section>
+            <h2>Available Examination Slots</h2>
+            {% if booking_window_open %}
+                <table>
+                    <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th></tr></thead>
+                    <tbody>
+                        {% for slot in available_slots %}
+                            <tr>
+                                <td>{{ slot.time_slot.date }}</td>
+                                <td>{{ slot.time_slot.start_time }}</td>
+                                <td>{{ slot.time_slot.end_time }}</td>
+                                <td>{{ slot.examiner.user.name }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4">No bookable slots are currently available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Slot booking is not currently open.</p>
+            {% endif %}
+        </section>
+        <p><a href="{{ url_for('student_examinations') }}">Back to examinations</a></p>
+        <p><a href="{{ url_for('student_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>

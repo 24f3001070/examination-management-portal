@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Available Examinations</title>
+</head>
+<body>
+    <main>
+        <h1>Available Examinations</h1>
+        <form method="get">
+            <label for="q">Search examinations</label>
+            <input id="q" name="q" value="{{ query }}" placeholder="Examination or course">
+            <label for="exam_type">Examination type</label>
+            <select id="exam_type" name="exam_type">
+                <option value="">All types</option>
+                {% for type in exam_types %}
+                    <option value="{{ type }}" {% if exam_type == type %}selected{% endif %}>{{ type }}</option>
+                {% endfor %}
+            </select>
+            <label for="course_id">Course</label>
+            <select id="course_id" name="course_id">
+                <option value="">All courses</option>
+                {% for course in courses %}
+                    <option value="{{ course.id }}" {% if course_id == course.id %}selected{% endif %}>{{ course.code }} — {{ course.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Search</button>
+            <a href="{{ url_for('student_examinations') }}">Clear filters</a>
+        </form>
+        <table>
+            <thead>
+                <tr><th>Examination</th><th>Course</th><th>Type</th><th>Duration</th><th>Maximum marks</th><th>Status</th><th>Description</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                {% for exam in examinations %}
+                    <tr>
+                        <td>{{ exam.name }}</td>
+                        <td>{{ exam.course.code }} — {{ exam.course.name }}</td>
+                        <td>{{ exam.exam_type }}</td>
+                        <td>{{ exam.duration_minutes }} minutes</td>
+                        <td>{{ exam.max_marks }}</td>
+                        <td>{{ exam.status }}</td>
+                        <td>{{ exam.description or "" }}</td>
+                        <td><a href="{{ url_for('student_examination_detail', exam_id=exam.id) }}">View details and slots</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8">No examinations match these filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="{{ url_for('student_dashboard') }}">Back to dashboard</a></p>
+    </main>
+</body>
+</html>
