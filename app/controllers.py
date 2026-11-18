@@ -58,6 +58,7 @@ def register_controllers(app, user_datastore):
                 flash("The pending examiner could not be found.", "error")
             else:
                 examiner.status = "Approved"
+                examiner.user.active = True
                 db.session.commit()
                 flash("Examiner approved and activated.", "success")
 
@@ -118,6 +119,7 @@ def register_controllers(app, user_datastore):
                 email=email,
                 password=hash_password(form.password.data),
                 contact=contact,
+                active=account_type != "examiner",
                 roles=[role],
             )
 
