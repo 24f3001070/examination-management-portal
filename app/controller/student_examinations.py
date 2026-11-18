@@ -1,10 +1,12 @@
 from datetime import datetime
 
 from flask import render_template, request
+from flask_login import current_user
 from flask_security import roles_required
 from sqlalchemy import or_
 
 from app.extensions import db
+from app.forms import ActionForm
 from app.models import Booking, Course, Exam, ExaminerProfile, Slot, User
 
 
@@ -63,25 +65,35 @@ def register_student_examination_routes(app):
     @app.get("/student/examinations/<int:exam_id>")
     @roles_required("student")
     def student_examination_detail(exam_id):
-        exam = db.session.scalar(
-            db.select(Exam)
-            .join(Exam.course)
-            .where(
-                Exam.id == exam_id,
-                Course.status == "Active",
-                Exam.status.in_(("Slot Creation", "Booking Open")),
-            )
-        )
-        if exam is None:
+        exam = db.session.get(Exam, exam_id)
+        if exam is None or exam.course.status != "Active":
             return render_template("404.html"), 404
 
         now = datetime.now()
+        student = current_user.student_profile
+        current_booking = None
+        if student is not None:
+            current_booking = db.session.scalar(
+                db.select(Booking).where(
+                    Booking.student_id == student.id,
+                    Booking.exam_id == exam.id,
+                    Booking.status.in_(("Booked", "Completed")),
+                )
+            )
+        if exam.status not in ("Slot Creation", "Booking Open") and current_booking is None:
+            return render_template("404.html"), 404
+
         booking_window_open = (
             exam.status == "Booking Open"
             and exam.slot_booking_start <= now <= exam.slot_booking_end
         )
+        can_cancel_booking = (
+            current_booking is not None
+            and current_booking.status == "Booked"
+            and now < exam.slot_booking_end
+        )
         available_slots = []
-        if booking_window_open:
+        if booking_window_open and current_booking is None:
             active_booking_exists = db.select(Booking.id).where(
                 Booking.slot_id == Slot.id,
                 Booking.status.in_(("Booked", "Completed")),
@@ -111,4 +123,7 @@ def register_student_examination_routes(app):
             exam=exam,
             available_slots=available_slots,
             booking_window_open=booking_window_open,
+            current_booking=current_booking,
+            can_cancel_booking=can_cancel_booking,
+            action_form=ActionForm(),
         )

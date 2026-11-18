@@ -18,9 +18,18 @@
         </dl>
         <section>
             <h2>Available Examination Slots</h2>
+            {% if current_booking %}
+                <p>You already have a {{ current_booking.status|lower }} booking for this examination: {{ current_booking.slot.time_slot.date }} {{ current_booking.slot.time_slot.start_time }}–{{ current_booking.slot.time_slot.end_time }}.</p>
+                {% if can_cancel_booking %}
+                    <form method="post" action="{{ url_for('cancel_student_booking', booking_id=current_booking.id) }}">
+                        {{ action_form.hidden_tag() }}
+                        <button type="submit">Cancel booking</button>
+                    </form>
+                {% endif %}
+            {% endif %}
             {% if booking_window_open %}
-                <table>
-                    <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th></tr></thead>
+                {% if not current_booking %}<table>
+                    <thead><tr><th>Date</th><th>Start</th><th>End</th><th>Examiner</th><th>Action</th></tr></thead>
                     <tbody>
                         {% for slot in available_slots %}
                             <tr>
@@ -28,12 +37,18 @@
                                 <td>{{ slot.time_slot.start_time }}</td>
                                 <td>{{ slot.time_slot.end_time }}</td>
                                 <td>{{ slot.examiner.user.name }}</td>
+                                <td>
+                                    <form method="post" action="{{ url_for('book_exam_slot', slot_id=slot.id) }}">
+                                        {{ action_form.hidden_tag() }}
+                                        <button type="submit">Book slot</button>
+                                    </form>
+                                </td>
                             </tr>
                         {% else %}
-                            <tr><td colspan="4">No bookable slots are currently available.</td></tr>
+                            <tr><td colspan="5">No bookable slots are currently available.</td></tr>
                         {% endfor %}
                     </tbody>
-                </table>
+                </table>{% endif %}
             {% else %}
                 <p>Slot booking is not currently open.</p>
             {% endif %}
